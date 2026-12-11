@@ -5,12 +5,14 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.InputSystem; // MIGRATED: New Input System namespace
 
+
 public class MainManager : MonoBehaviour
 {
     public Brick BrickPrefab;
     public int LineCount = 6;
     public Rigidbody Ball;
 
+    public Text BestScoreText;
     public Text ScoreText;
     public GameObject GameOverText;
 
@@ -19,13 +21,28 @@ public class MainManager : MonoBehaviour
 
     private bool m_GameOver = false;
 
+    public static MainManager Instance;
+
     // MIGRATED: InputAction replaces Input.GetKeyDown(KeyCode.Space)
     private InputAction m_LaunchAction;
 
+
+
     // MIGRATED: bind the Space key as a button action
-    void Awake()
+    private void Awake()
     {
-        m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        
+        GameManager.Instance.LoadGameInfo();
+        BestScoreText.text = "Best Score : " + GameManager.Instance.bestName + " : " + GameManager.Instance.bestScore;
+
+        m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");    
     }
 
     // MIGRATED: enable the action while the component is active
