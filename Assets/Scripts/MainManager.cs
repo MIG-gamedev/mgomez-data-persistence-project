@@ -12,8 +12,8 @@ public class MainManager : MonoBehaviour
     public int LineCount = 6;
     public Rigidbody Ball;
 
-    public Text BestScoreText;
     public Text ScoreText;
+    public Text BestScoreText;
     public GameObject GameOverText;
 
     private bool m_Started = false;
@@ -21,28 +21,13 @@ public class MainManager : MonoBehaviour
 
     private bool m_GameOver = false;
 
-    public static MainManager Instance;
-
     // MIGRATED: InputAction replaces Input.GetKeyDown(KeyCode.Space)
     private InputAction m_LaunchAction;
 
-
-
     // MIGRATED: bind the Space key as a button action
-    private void Awake()
+    void Awake()
     {
-        if (Instance != null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Instance = this;
-        
-        GameManager.Instance.LoadGameInfo();
-        BestScoreText.text = "Best Score : " + GameManager.Instance.bestName + " : " + GameManager.Instance.bestScore;
-
-        m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");    
+        m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");
     }
 
     // MIGRATED: enable the action while the component is active
@@ -60,10 +45,11 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        UpdateBestScoreDisplay();
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
 
-        int[] pointCountArray = new [] {1,1,2,2,5,5};
+        int[] pointCountArray = new[] { 1, 1, 2, 2, 5, 5 };
         for (int i = 0; i < LineCount; ++i)
         {
             for (int x = 0; x < perLine; ++x)
@@ -95,8 +81,20 @@ public class MainManager : MonoBehaviour
         {
             if (m_LaunchAction.WasPressedThisFrame()) // MIGRATED: was Input.GetKeyDown(KeyCode.Space)
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                SceneManager.LoadScene(0);
             }
+        }
+    }
+
+    private void UpdateBestScoreDisplay()
+    {
+        if (MenuManager.Instance != null && MenuManager.Instance.bestScore > 0)
+        {
+            BestScoreText.text = $"Best Score : {MenuManager.Instance.bestPlayer} : {MenuManager.Instance.bestScore}";
+        }
+        else
+        {
+            BestScoreText.text = "Best Score : None : 0";
         }
     }
 
@@ -104,11 +102,24 @@ public class MainManager : MonoBehaviour
     {
         m_Points += point;
         ScoreText.text = $"Score : {m_Points}";
+
+        if (MenuManager.Instance != null && m_Points > MenuManager.Instance.bestScore)
+        {
+            MenuManager.Instance.bestScore = m_Points;
+            MenuManager.Instance.bestPlayer = MenuManager.Instance.currentPlayer;
+            MenuManager.Instance.SaveHighScore();
+            UpdateBestScoreDisplay();
+        }
     }
 
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+
+        if (MenuManager.Instance != null)
+        {
+            MenuManager.Instance.SaveHighScore();
+        }
     }
 }
